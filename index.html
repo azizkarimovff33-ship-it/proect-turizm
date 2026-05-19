@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discover Tajikistan — Душанбе</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Noto+Sans:wght@300;400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ========== NAV ========== -->
+<nav id="navbar">
+  <div class="nav-logo">
+    <span class="logo-tj">🇹🇯</span>
+    <span class="logo-text" data-i18n="siteTitle">Discover Tajikistan</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#map-section" data-i18n="navMap">Карта</a></li>
+    <li><a href="#places-section" data-i18n="navPlaces">Места</a></li>
+    <li><a href="#chat-section" data-i18n="navChat">AI Чат</a></li>
+  </ul>
+  <div class="nav-search-wrap">
+    <input type="text" id="navSearchInput" class="nav-search-input" data-i18n-placeholder="searchPlaceholder" placeholder="Поиск по Таджикистану..." autocomplete="off" />
+    <button class="nav-search-btn" id="navSearchBtn">🔍</button>
+    <div id="searchResultsPanel" class="search-results-panel hidden"></div>
+  </div>
+  <button class="settings-btn" id="settingsBtn" title="Настройки">⚙️</button>
+</nav>
+
+<!-- ========== SETTINGS PANEL ========== -->
+<div id="settingsPanel" class="settings-panel hidden">
+  <div class="settings-header">
+    <span data-i18n="settingsTitle">⚙️ Настройки</span>
+    <button id="closeSettings">✕</button>
+  </div>
+
+  <div class="settings-section">
+    <label data-i18n="language">🌐 Язык</label>
+    <select id="langSelect">
+      <option value="ru">🇷🇺 Русский</option>
+      <option value="tj">🇹🇯 Тоҷикӣ</option>
+      <option value="en">🇬🇧 English</option>
+      <option value="zh">🇨🇳 中文</option>
+      <option value="ar">🇸🇦 العربية</option>
+      <option value="de">🇩🇪 Deutsch</option>
+      <option value="fr">🇫🇷 Français</option>
+      <option value="es">🇪🇸 Español</option>
+      <option value="ko">🇰🇷 한국어</option>
+      <option value="ja">🇯🇵 日本語</option>
+    </select>
+  </div>
+
+  <div class="settings-section">
+    <label data-i18n="filterLabel">🔍 Показать на карте</label>
+    <div class="filter-chips">
+      <button class="chip active" data-filter="all" data-i18n="filterAll">Всё</button>
+      <button class="chip" data-filter="restaurant" data-i18n="filterRestaurant">Рестораны</button>
+      <button class="chip" data-filter="hotel" data-i18n="filterHotel">Отели</button>
+      <button class="chip" data-filter="shop" data-i18n="filterShop">Магазины</button>
+      <button class="chip" data-filter="school" data-i18n="filterSchool">Школы</button>
+      <button class="chip" data-filter="attraction" data-i18n="filterAttraction">Достопримечательности</button>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <button class="geo-btn" id="geoBtn">
+      📍 <span data-i18n="geoBtn">Моё местоположение</span>
+    </button>
+    <p class="geo-status" id="geoStatus"></p>
+  </div>
+</div>
+
+<!-- ========== HERO ========== -->
+<header class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <p class="hero-sub" data-i18n="heroSub">Откройте для себя</p>
+    <h1 class="hero-title" data-i18n="heroTitle">Душанбе</h1>
+    <p class="hero-desc" data-i18n="heroDesc">Сердце Таджикистана — рестораны, отели, магазины и достопримечательности на интерактивной карте</p>
+    <a href="#map-section" class="hero-cta" data-i18n="heroCta">Исследовать карту ↓</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-num">120+</span><span class="stat-label" data-i18n="statPlaces">Мест</span></div>
+    <div class="stat"><span class="stat-num">40+</span><span class="stat-label" data-i18n="statRestaurants">Ресторанов</span></div>
+    <div class="stat"><span class="stat-num">10</span><span class="stat-label" data-i18n="statLangs">Языков</span></div>
+  </div>
+</header>
+
+<!-- ========== MAP SECTION ========== -->
+<section id="map-section" class="map-section">
+  <div class="section-header">
+    <h2 data-i18n="mapTitle">🗺️ Интерактивная карта Душанбе</h2>
+    <p data-i18n="mapSubtitle">Нажмите на любую точку чтобы узнать подробности</p>
+  </div>
+  <div id="map" class="map-container"></div>
+</section>
+
+<!-- ========== PLACE MODAL ========== -->
+<div id="placeModal" class="modal hidden">
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-images">
+      <img id="modalImgExt" src="" alt="exterior" class="modal-img active" />
+      <img id="modalImgInt" src="" alt="interior" class="modal-img" />
+      <div class="img-tabs">
+        <button class="img-tab active" data-img="ext" data-i18n="imgExt">Снаружи</button>
+        <button class="img-tab" data-img="int" data-i18n="imgInt">Внутри</button>
+      </div>
+    </div>
+    <div class="modal-info">
+      <div class="modal-badge" id="modalBadge"></div>
+      <h2 id="modalName"></h2>
+      <p id="modalAddress" class="modal-address">📍 <span></span></p>
+      <div class="modal-rating" id="modalRating"></div>
+      <div class="modal-prices" id="modalPrices"></div>
+      <div class="modal-reviews" id="modalReviews"></div>
+      <a id="modalDirections" class="modal-directions-btn" href="#" target="_blank">
+        🧭 <span data-i18n="getDirections">Построить маршрут</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ========== CATEGORIES ========== -->
+<section id="places-section" class="places-section">
+  <div class="section-header">
+    <h2 data-i18n="popularPlaces">⭐ Популярные места</h2>
+  </div>
+  <div class="places-grid" id="placesGrid"></div>
+</section>
+
+<!-- ========== AI CHAT ========== -->
+<section id="chat-section" class="chat-section">
+  <div class="section-header">
+    <h2 data-i18n="chatTitle">🤖 AI Путеводитель</h2>
+    <p data-i18n="chatSubtitle">Задайте любой вопрос про Таджикистан и Душанбе</p>
+  </div>
+  <div class="chat-container">
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg bot">
+        <div class="msg-avatar">🤖</div>
+        <div class="msg-bubble" data-i18n="chatWelcome">Салом! Я ваш AI гид по Таджикистану. Спросите меня про рестораны, отели, достопримечательности или что угодно о Душанбе!</div>
+      </div>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" data-i18n-placeholder="chatPlaceholder" placeholder="Спросите про Душанбе..." />
+      <button id="chatSend">➤</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SUPPORT SECTION ========== -->
+<section class="support-section">
+  <div class="support-glow"></div>
+  <div class="support-content">
+    <div class="support-icon">💬</div>
+    <h2 class="support-title" data-i18n="supportTitle">Техническая поддержка</h2>
+    <p class="support-desc" data-i18n="supportDesc">Есть вопросы? Напишите нам прямо в WhatsApp — мы поможем быстро и на любом языке!</p>
+    <a class="whatsapp-btn" href="https://wa.me/992008998013" target="_blank" rel="noopener">
+      <svg class="wa-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="16" cy="16" r="16" fill="#25D366"/>
+        <path d="M23.5 8.5C21.7 6.7 19.4 5.7 17 5.7C12 5.7 7.9 9.8 7.9 14.8C7.9 16.5 8.4 18.1 9.2 19.5L7.8 24.3L12.7 22.9C14.1 23.7 15.5 24.1 17 24.1C22 24.1 26.1 20 26.1 15C26.2 12.6 25.2 10.3 23.5 8.5ZM17 22.5C15.6 22.5 14.3 22.1 13.1 21.4L12.8 21.2L9.9 22L10.7 19.2L10.5 18.9C9.7 17.7 9.3 16.3 9.3 14.8C9.3 10.6 12.8 7.1 17 7.1C19 7.1 20.9 7.9 22.3 9.3C23.7 10.7 24.5 12.6 24.5 14.6C24.7 18.9 21.2 22.5 17 22.5ZM21.2 16.8C21 16.7 19.8 16.1 19.6 16C19.4 15.9 19.3 15.9 19.1 16.1C19 16.3 18.5 16.8 18.4 17C18.3 17.1 18.1 17.2 17.9 17.1C17.7 17 17 16.8 16.2 16.1C15.6 15.5 15.1 14.8 15 14.6C14.9 14.4 15 14.3 15.1 14.1C15.2 14 15.3 13.8 15.4 13.7C15.5 13.6 15.5 13.4 15.6 13.3C15.7 13.2 15.6 13 15.6 12.9C15.5 12.8 15 11.6 14.8 11.1C14.6 10.7 14.4 10.7 14.3 10.7H13.9C13.7 10.7 13.5 10.8 13.3 11C13.1 11.2 12.5 11.8 12.5 13C12.5 14.2 13.3 15.3 13.4 15.5C13.5 15.6 15 17.9 17.3 18.9C19.2 19.7 19.6 19.5 20.1 19.5C20.6 19.5 21.6 18.9 21.8 18.4C22 17.9 22 17.4 21.9 17.3C21.8 17.1 21.5 17 21.2 16.8Z" fill="white"/>
+      </svg>
+      <span data-i18n="waBtn">Написать в WhatsApp</span>
+    </a>
+    <div class="support-meta">
+      <span>📞 +992 008 998 013</span>
+      <span>⏰ <span data-i18n="supportHours">24/7 поддержка</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer class="footer">
+  <p data-i18n="footerText">© 2025 Discover Tajikistan — Туристический путеводитель по Душанбе</p>
+</footer>
+
+<!-- 🔑 Вставьте ваш Anthropic API ключ ниже -->
+<script>
+  window.OPENROUTER_API_KEY = ''; // sk-or-v1-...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
+</script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCMUC3-x-PP9bC0_hh71DAPD0DJudcMRRE&callback=initMap&libraries=places,geometry" async defer></script>
+<script src="data.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
